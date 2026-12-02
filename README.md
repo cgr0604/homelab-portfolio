@@ -9,17 +9,19 @@ A self-hosted home lab I built to learn systems, networking, and security by doi
 ```mermaid
 flowchart TD
     Internet --> GW["UniFi Dream Machine Pro - Gateway and Firewall"]
-    GW --> LAN["Main VLAN - computers, phones, servers"]
+
+    GW --> Main["Main VLAN - computers, phones, servers"]
     GW --> IoT["IoT VLAN - 2.4 GHz devices"]
     GW --> Cam["Camera VLAN"]
-    IoT -. "blocked by firewall rule" .-> LAN
+    IoT -. "blocked by firewall rule" .-> Main
     GW -. "WireGuard VPN" .-> Remote["Remote Client"]
-    LAN --> DNS["AdGuard Home - local DNS"]
-    LAN --> NPM["Nginx Proxy Manager - local HTTPS"]
-    LAN --> Unraid["Unraid Server - Docker and storage"]
+
+    GW -->|"all DNS queries"| DNS["AdGuard Home - local DNS and ad blocking"]
+    DNS -->|"fallback"| CF["1.1.1.1"]
+    DNS -->|"local hostnames resolve to"| NPM["Nginx Proxy Manager - local HTTPS"]
+    NPM --> Unraid["Unraid Server - Docker and storage"]
     Unraid --> Apps["Immich, Uptime Kuma, web apps"]
     Unraid --> Backup["Nightly backup drive"]
-    NPM --> Apps
 ```
 
 ## What's Running
